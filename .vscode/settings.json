@@ -1,0 +1,11 @@
+{
+    // Run each file from its own folder (lessons import files next to them).
+    "python.terminal.executeInFileDir": true,
+
+    // While debugging, show variable values right next to the code.
+    "debug.inlineValues": "on"
+
+    // The Python interpreter is NOT set here, so this works on any machine.
+    // VS Code finds installed Pythons automatically: pick one once with
+    // Ctrl+Shift+P -> "Python: Select Interpreter".
+}

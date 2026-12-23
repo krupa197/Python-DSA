@@ -1,0 +1,15 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Dry runs of YOUR own exercise answers (rebuilt with: python dsa_visualizer/trace_all.py --mine)
+dsa_visualizer/dry_run_mine.js
+
+# Personal notes
+my_notes.md
+
+# Virtual environments and editor/OS clutter
+.venv/
+venv/
+.DS_Store
+Thumbs.db

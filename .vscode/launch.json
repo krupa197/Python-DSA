@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Press F5 on any lesson/exercise file to step through it line by line.
+            // Uses whichever Python you selected in VS Code (Python: Select Interpreter).
+            "name": "Dry run current file",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "stopOnEntry": true
+        }
+    ]
+}

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSA Dry-Run Visualizer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; background: #f4f6fb; color: #1d2433; }
+  header { background: #2b3a67; color: #fff; padding: 12px 20px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  #app { display: flex; min-height: calc(100vh - 60px); }
+  #menu { width: 250px; background: #fff; border-right: 1px solid #dde2ee; padding: 10px; }
+  #menu h3 { font-size: 12px; text-transform: uppercase; color: #6b7590; margin: 14px 6px 6px; }
+  #menu button { display: block; width: 100%; text-align: left; border: 0; background: none;
+                 padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; color: #1d2433; }
+  #menu button:hover { background: #eef1f8; }
+  #menu button.sel { background: #2b3a67; color: #fff; }
+  main { flex: 1; padding: 16px 22px; min-width: 0; }
+  h2 { margin: 0 0 4px; }
+  #desc { margin: 0 0 4px; color: #3d4660; }
+  #lesson { margin: 0 0 10px; font-size: 13px; color: #6b7590; }
+  .inputs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .inputs input { width: 320px; padding: 6px 8px; font-family: Consolas, monospace; font-size: 14px;
+                  border: 1px solid #b9c1d6; border-radius: 6px; }
+  #fmt { font-size: 13px; color: #6b7590; }
+  #err { color: #c0392b; font-weight: 600; }
+  button.btn { padding: 6px 12px; border: 1px solid #2b3a67; background: #fff; color: #2b3a67;
+               border-radius: 6px; cursor: pointer; font-size: 14px; }
+  button.btn:hover { background: #2b3a67; color: #fff; }
+  button.primary { background: #2b3a67; color: #fff; }
+  .panes { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  #code { background: #1e2233; color: #d8dcea; padding: 10px 0; border-radius: 8px; margin: 0;
+          font-family: Consolas, monospace; font-size: 14px; min-width: 440px; flex: 1; overflow-x: auto; }
+  #code .cl { padding: 1px 12px; white-space: pre; }
+  #code .cl.cur { background: #f5c542; color: #1d2433; font-weight: 600; }
+  #code .ln { display: inline-block; width: 28px; color: #7d86a3; user-select: none; }
+  #code .cl.cur .ln { color: #1d2433; }
+  .right { flex: 1.2; min-width: 380px; }
+  #note { background: #fff; border-left: 5px solid #2b3a67; padding: 10px 14px; border-radius: 6px;
+          font-size: 16px; margin-bottom: 12px; min-height: 48px; }
+  #viz { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 12px; overflow-x: auto; }
+  .arrlabel { font-family: Consolas, monospace; font-weight: 600; margin: 4px 0; }
+  .row { display: flex; gap: 4px; margin-bottom: 10px; }
+  .col { display: flex; flex-direction: column; align-items: center; }
+  .ptr { font-size: 12px; color: #c0392b; font-weight: 700; height: 16px; white-space: nowrap; }
+  .cell { width: 46px; height: 40px; border: 2px solid #9aa4bf; border-radius: 6px; display: flex;
+          align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 16px;
+          background: #fff; transition: background .2s; }
+  .idx { font-size: 11px; color: #8a93ab; }
+  .active { background: #ffe38a !important; border-color: #d4a400 !important; }
+  .swap { background: #ffc2a8 !important; border-color: #e0663a !important; }
+  .window, .waiting, .queued { background: #cfe2ff !important; border-color: #4a7fd4 !important; }
+  .found { background: #b8f0c4 !important; border-color: #2e9e4f !important; }
+  .done, .seen { background: #e8f7ec !important; }
+  .bad { background: #ffb3b3 !important; border-color: #c0392b !important; }
+  .dim { opacity: .3; }
+  .leave { background: #eee !important; border-style: dashed !important; }
+  .stack { display: flex; gap: 4px; align-items: center; min-height: 44px; flex-wrap: wrap; }
+  .stack .cell { width: auto; min-width: 46px; padding: 0 6px; background: #cfe2ff; }
+  .empty { color: #8a93ab; font-style: italic; }
+  table.grid { border-collapse: separate; border-spacing: 3px; margin-bottom: 10px; }
+  table.grid td { width: 46px; height: 42px; text-align: center; border: 2px solid #9aa4bf; border-radius: 6px;
+                  font-family: Consolas, monospace; font-size: 14px; background: #fff; }
+  table.grid td.wall { background: #3d4660 !important; border-color: #3d4660 !important; }
+  table.grid td.end { font-weight: 700; outline: 3px solid #2e9e4f; }
+  table.grid td.look { outline: 3px dashed #c0392b; }
+  #vars { border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; min-width: 260px; }
+  #vars td { padding: 5px 12px; border-bottom: 1px solid #eef1f8; font-family: Consolas, monospace; }
+  #vars td:first-child { color: #6b7590; }
+  #vars tr.changed td { background: #fff4c7; font-weight: 700; }
+  .controls { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  #stepinfo { font-size: 14px; color: #3d4660; }
+  .legend { font-size: 12px; color: #6b7590; margin-top: 6px; }
+  .legend span { display: inline-block; padding: 1px 6px; border-radius: 4px; margin-right: 6px; border: 1px solid #ccc; }
+  .tip { font-size: 13px; color: #6b7590; margin-top: 10px; }
+  #selftest { white-space: pre; font-family: Consolas, monospace; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DSA Dry-Run Visualizer</h1>
+  <p>Pick an algorithm, then press <b>Next</b> (or the right arrow key) to watch it run one line at a time.
+     Before each step, try to predict what will happen.</p>
+</header>
+<div id="app">
+  <aside id="menu"></aside>
+  <main>
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+    <p id="lesson"></p>
+    <div class="inputs">
+      <label>Input: <input id="inp" spellcheck="false"></label>
+      <button class="btn primary" id="load">Load my input</button>
+      <button class="btn" id="reset">Example</button>
+      <span id="fmt"></span>
+      <span id="err"></span>
+    </div>
+    <div class="panes">
+      <pre id="code"></pre>
+      <div class="right">
+        <div id="note"></div>
+        <div id="viz"></div>
+        <table id="vars"></table>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="first" title="Home">|&#9664; Start</button>
+      <button class="btn" id="prev" title="Left arrow">&#9664; Back</button>
+      <button class="btn primary" id="next" title="Right arrow">Next &#9654;</button>
+      <button class="btn" id="play" title="Space">&#9654; Play</button>
+      <button class="btn" id="last" title="End">End &#9654;|</button>
+      <label>Speed
+        <select id="speed">
+          <option value="1500">slow</option>
+          <option value="800" selected>normal</option>
+          <option value="350">fast</option>
+        </select>
+      </label>
+      <span id="stepinfo"></span>
+    </div>
+    <div class="legend">
+      <span class="active">looking at</span><span class="window">window / waiting / in queue</span>
+      <span class="found">found / answered</span><span class="done">finished / seen</span>
+      <span class="bad">problem</span><span class="swap">swapped</span><span style="opacity:.4">ruled out</span>
+    </div>
+    <p class="tip">Keys: right arrow = next, left arrow = back, space = play/pause.
+       The yellow line in the code is the line that just ran. Changed variables are highlighted.</p>
+  </main>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- helpers
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function parseNums(s) {
+  const t = s.trim();
+  if (!t) throw "Please enter some numbers.";
+  return t.split(/[\s,]+/).map(x => {
+    const v = Number(x);
+    if (!Number.isInteger(v)) throw `"${x}" is not a whole number.`;
+    return v;
+  });
+}
+function parts(s, n) {
+  const p = s.split("|");
+  if (p.length !== n) throw 'Use the format shown on the right (parts separated by "|").';
+  return p;
+}
+function recorder() {
+  const frames = [];
+  return { frames, snap: f => frames.push(JSON.parse(JSON.stringify(f))) };
+}
+function range(lo, hi, cls, extra) {
+  const c = {};
+  for (let j = lo; j <= hi; j++) c[j] = cls;
+  return Object.assign(c, extra || {});
+}
+
+// ---------------------------------------------------------------- algorithms
+const ALGOS = [
+// ------------------------------------------------------------ reverse
+{
+  id: "reverse", group: "Arrays", name: "Reverse in place",
+  lesson: "dsa/01_basic/01_arrays (two pointers, opposite ends)",
+  desc: "Reverse a list without a second list: swap the two ends and move inward.",
+  format: "numbers, e.g. 1 2 3 4 5", example: "1 2 3 4 5",
+  tests: [["1 2 3 4 5", [5, 4, 3, 2, 1]], ["7", [7]], ["1 2", [2, 1]]],
+  code:
+`def reverse(arr):
+    left, right = 0, len(arr) - 1
+    while left < right:
+        arr[left], arr[right] = arr[right], arr[left]
+        left += 1
+        right -= 1
+    return arr`,
+  run(inp) {
+    const arr = parseNums(inp), R = recorder();
+    let left, right;
+    const S = (line, note, extra) => {
+      const cls = {};
+      if (left !== undefined) for (let i = 0; i < arr.length; i++) if (i < left || i > right) cls[i] = "done";
+      R.snap({ line, note, vars: { left, right },
+               arrays: [{ label: "arr", values: arr, cls: Object.assign(cls, extra || {}), ptr: { left, right } }] });
+    };
+    S(1, "Start. We will swap the two ends and move both pointers inward.");
+    left = 0; right = arr.length - 1;
+    S(2, `left starts at index 0, right at the last index (${right}).`);
+    while (true) {
+      const ok = left < right;
+      S(3, `Is left < right? ${left} < ${right} is ${ok}.` + (ok ? " Keep going." : " The pointers met or crossed, so stop."),
+        ok ? { [left]: "active", [right]: "active" } : {});
+      if (!ok) break;
+      const a = arr[left], b = arr[right];
+      [arr[left], arr[right]] = [arr[right], arr[left]];
+      S(4, `Swap arr[${left}] and arr[${right}]: ${a} and ${b} trade places.`, { [left]: "swap", [right]: "swap" });
+      left++;
+      S(5, "left moves one step right (that end is finished).");
+      right--;
+      S(6, "right moves one step left.");
+    }
+    S(7, `Done: [${arr.join(", ")}]. Each element was touched once, so this is O(n) time and O(1) extra space.`,
+      range(0, arr.length - 1, "found"));
+    return { frames: R.frames, result: arr.slice() };
+  },
+},
+// ------------------------------------------------------------ two sum sorted
+{
+  id: "twosum", group: "Arrays", name: "Two sum (sorted)",
+  lesson: "dsa/01_basic/01_arrays (two pointers, opposite ends)",
+  desc: "Find two numbers that add up to the target. Because the list is sorted, each step can rule out one number.",
+  format: "sorted numbers | target, e.g. 1 3 4 6 8 11 | 10", example: "1 3 4 6 8 11 | 10",
+  tests: [["1 3 4 6 8 11 | 10", [2, 3]], ["2 7 11 15 | 9", [0, 1]], ["1 2 | 10", []]],
+  code:
+`def two_sum_sorted(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        s = nums[left] + nums[right]
+        if s == target:
+            return [left, right]
+        if s < target:
+            left += 1
+        else:
+            right -= 1
+    return []`,
+  run(inp) {
+    const [a, b] = parts(inp, 2);
+    const raw = parseNums(a), target = parseNums(b)[0];
+    const nums = raw.slice().sort((x, y) => x - y);
+    const wasSorted = nums.every((v, i) => v === raw[i]);
+    const R = recorder();
+    let left, right, s;
+    const S = (line, note, extra) => {
+      const cls = {};
+      if (left !== undefined) for (let i = 0; i < nums.length; i++) if (i < left || i > right) cls[i] = "dim";
+      R.snap({ line, note, vars: { target, left, right, s },
+               arrays: [{ label: "nums", values: nums, cls: Object.assign(cls, extra || {}), ptr: { left, right } }] });
+    };
+    const both = c => ({ [left]: c, [right]: c });
+    S(1, (wasSorted ? "" : "Your list was not sorted, so it was sorted first (two pointers need sorted input). ") +
+         `Goal: two numbers that add up to ${target}.`);
+    left = 0; right = nums.length - 1;
+    S(2, "left points at the smallest number, right at the largest.");
+    while (true) {
+      const ok = left < right;
+      S(3, `Is left < right? ${left} < ${right} is ${ok}.`);
+      if (!ok) break;
+      s = nums[left] + nums[right];
+      S(4, `s = nums[${left}] + nums[${right}] = ${nums[left]} + ${nums[right]} = ${s}.`, both("active"));
+      if (s === target) {
+        S(5, `Is ${s} == ${target}? Yes!`, both("found"));
+        S(6, `Return [${left}, ${right}]. O(n) time: each step moved one pointer.`, both("found"));
+        return { frames: R.frames, result: [left, right] };
+      }
+      S(5, `Is ${s} == ${target}? No.`, both("active"));
+      if (s < target) {
+        S(7, `${s} < ${target}: the sum is too SMALL. Pairing nums[${left}] with anything smaller than nums[${right}] would be even smaller, so nums[${left}] can be ruled out.`, both("active"));
+        left++;
+        S(8, "left += 1 (the greyed-out numbers are ruled out).");
+      } else {
+        S(7, `${s} > ${target}: the sum is too BIG, so nums[${right}] can be ruled out.`, both("active"));
+        right--;
+        S(10, "right -= 1 (the greyed-out numbers are ruled out).");
+      }
+    }
+    S(11, "The pointers met without finding a pair. Return [].");
+    return { frames: R.frames, result: [] };
+  },
+},
+// ------------------------------------------------------------ sliding window
+{
+  id: "window", group: "Arrays", name: "Sliding window (size k)",
+  lesson: "dsa/01_basic/01_arrays (fixed sliding window)",
+  desc: "Largest sum of k neighbours in a row. Instead of re-adding every window, add the number entering and subtract the one leaving.",
+  format: "numbers | k, e.g. 2 1 5 1 3 2 | 3", example: "2 1 5 1 3 2 | 3",
+  tests: [["2 1 5 1 3 2 | 3", 9], ["1 12 -5 -6 50 3 | 4", 51], ["5 | 1", 5]],
+  code:
+`def max_sum_window(arr, k):
+    window = sum(arr[:k])
+    best = window
+    for i in range(k, len(arr)):
+        window += arr[i] - arr[i - k]
+        best = max(best, window)
+    return best`,
+  run(inp) {
+    const [a, b] = parts(inp, 2);
+    const arr = parseNums(a), k = parseNums(b)[0];
+    if (k < 1 || k > arr.length) throw `k must be between 1 and ${arr.length}.`;
+    const R = recorder();
+    let window, best, i;
+    const S = (line, note, cls) => R.snap({ line, note, vars: { k, i, window, best },
+      arrays: [{ label: "arr", values: arr, cls: cls || {}, ptr: { i } }] });
+    S(1, `Find the largest sum of ${k} numbers in a row.`);
+    window = arr.slice(0, k).reduce((x, y) => x + y, 0);
+    S(2, `First window arr[0..${k - 1}] = ${arr.slice(0, k).join(" + ")} = ${window}.`, range(0, k - 1, "window"));
+    best = window;
+    S(3, `best = ${best} (the only window so far).`, range(0, k - 1, "window"));
+    for (i = k; i < arr.length; i++) {
+      S(4, `i = ${i}: slide the window one step to the right.`, range(i - k, i - 1, "window", { [i]: "active" }));
+      const add = arr[i], drop = arr[i - k], old = window;
+      window += add - drop;
+      S(5, `window = ${old} + ${add} (enters) - ${drop} (leaves) = ${window}. Only 2 numbers touched, not ${k}.`,
+        range(i - k + 1, i, "window", { [i - k]: "leave" }));
+      const ob = best;
+      best = Math.max(best, window);
+      S(6, best > ob ? `${window} > ${ob}: new best = ${best}.` : `best stays ${best} (${window} is not bigger).`,
+        range(i - k + 1, i, "window"));
+    }
+    i = undefined;
+    S(7, `Return best = ${best}. O(n) time instead of O(n * k).`);
+    return { frames: R.frames, result: best };
+  },
+},
+// ------------------------------------------------------------ binary search
+{
+  id: "bsearch", group: "Searching", name: "Binary search",
+  lesson: "python_dsa_basics/06_builtin_tools.py and dsa/02_intermediate/02_binary_search_trees",
+  desc: "Find a value in a sorted list by looking at the middle and throwing away half each time.",
+  format: "sorted numbers | target, e.g. 1 3 5 7 9 11 13 | 9", example: "1 3 5 7 9 11 13 | 9",
+  tests: [["1 3 5 7 9 11 13 | 9", 4], ["1 3 5 7 9 11 13 | 4", -1], ["1 3 5 7 9 11 13 | 1", 0]],
+  code:
+`def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`,
+  run(inp) {
+    const [a, b] = parts(inp, 2);
+    const arr = parseNums(a).sort((x, y) => x - y), target = parseNums(b)[0];
+    const R = recorder();
+    let lo, hi, mid, looks = 0;
+    const S = (line, note, extra) => {
+      const cls = {};
+      if (lo !== undefined) for (let i = 0; i < arr.length; i++) if (i < lo || i > hi) cls[i] = "dim";
+      R.snap({ line, note, vars: { target, lo, hi, mid },
+               arrays: [{ label: "arr", values: arr, cls: Object.assign(cls, extra || {}), ptr: { lo, hi, mid } }] });
+    };
+    S(1, `Look for ${target}. The list is sorted, so we can throw away half of it after every comparison.`);
+    lo = 0; hi = arr.length - 1;
+    S(2, `The target could be anywhere: lo = 0, hi = ${hi}.`);
+    while (true) {
+      const ok = lo <= hi;
+      S(3, `Is lo <= hi? ${lo} <= ${hi} is ${ok}.` + (ok ? "" : " The search range is empty."));
+      if (!ok) break;
+      mid = Math.floor((lo + hi) / 2);
+      looks++;
+      S(4, `mid = (${lo} + ${hi}) // 2 = ${mid}. Look at arr[${mid}] = ${arr[mid]}.`, { [mid]: "active" });
+      if (arr[mid] === target) {
+        S(5, `Is ${arr[mid]} == ${target}? Yes!`, { [mid]: "found" });
+        S(6, `Return ${mid}. Found after ${looks} look(s) instead of up to ${arr.length}: O(log n).`, { [mid]: "found" });
+        return { frames: R.frames, result: mid };
+      }
+      S(5, `Is ${arr[mid]} == ${target}? No.`, { [mid]: "active" });
+      if (arr[mid] < target) {
+        S(7, `${arr[mid]} < ${target}: the target must be to the RIGHT of mid.`, { [mid]: "active" });
+        lo = mid + 1;
+        S(8, `lo = mid + 1 = ${lo}. The left part is thrown away.`);
+      } else {
+        S(7, `${arr[mid]} > ${target}: the target must be to the LEFT of mid.`, { [mid]: "active" });
+        hi = mid - 1;
+        S(10, `hi = mid - 1 = ${hi}. The right part is thrown away.`);
+      }
+    }
+    mid = undefined;
+    S(11, `${target} is not in the list. Return -1.`);
+    return { frames: R.frames, result: -1 };
+  },
+},
+// ------------------------------------------------------------ kadane
+{
+  id: "kadane", group: "Arrays", name: "Kadane (max subarray)",
+  lesson: "dsa/01_basic/01_arrays (Kadane's algorithm)",
+  desc: "Largest sum of a contiguous subarray. At each number decide: extend the current run, or start fresh here?",
+  format: "numbers, e.g. -2 1 -3 4 -1 2 1 -5 4", example: "-2 1 -3 4 -1 2 1 -5 4",
+  tests: [["-2 1 -3 4 -1 2 1 -5 4", 6], ["-3 -1 -2", -1], ["5 4 -1 7 8", 23]],
+  code:
+`def max_subarray(nums):
+    current = best = nums[0]
+    for x in nums[1:]:
+        current = max(x, current + x)
+        best = max(best, current)
+    return best`,
+  run(inp) {
+    const nums = parseNums(inp), R = recorder();
+    let current, best, i, x, start = 0, bs = 0, be = 0;
+    const S = (line, note, cls) => R.snap({ line, note,
+      vars: { i, x, current, best, best_range: best === undefined ? undefined : `nums[${bs}..${be}]` },
+      arrays: [{ label: "nums  (blue = the run that 'current' is the sum of)", values: nums, cls: cls || {}, ptr: { i } }] });
+    S(1, "current = best sum of a run that ENDS at the current index. best = best sum seen anywhere.");
+    current = best = nums[0]; i = 0;
+    S(2, `Start with the first number: current = best = ${nums[0]}.`, range(0, 0, "window"));
+    for (i = 1; i < nums.length; i++) {
+      x = nums[i];
+      S(3, `x = nums[${i}] = ${x}.`, range(start, i - 1, "window", { [i]: "active" }));
+      const ext = current + x;
+      if (x > ext) {
+        current = x; start = i;
+        S(4, `max(x, current + x) = max(${x}, ${ext}) = ${x}. The old run had a negative sum and only hurts, so START FRESH at index ${i}.`,
+          range(start, i, "window"));
+      } else {
+        current = ext;
+        S(4, `max(x, current + x) = max(${x}, ${ext}) = ${ext}. EXTEND the run to index ${i}.`, range(start, i, "window"));
+      }
+      const ob = best;
+      if (current > best) { best = current; bs = start; be = i; }
+      S(5, best > ob ? `current ${current} > best ${ob}: new best = ${best} (nums[${bs}..${be}]).` : `best stays ${best}.`,
+        range(start, i, "window"));
+    }
+    i = undefined; x = undefined;
+    S(6, `Return ${best}: the subarray nums[${bs}..${be}] = [${nums.slice(bs, be + 1).join(", ")}]. One pass, O(n).`,
+      range(bs, be, "found"));
+    return { frames: R.frames, result: best };
+  },
+},
+// ------------------------------------------------------------ brackets
+{
+  id: "brackets", group: "Stacks", name: "Valid brackets",
+  lesson: "dsa/01_basic/05_stacks (matching pairs)",
+  desc: "Are the brackets correctly nested? The most recent open bracket must close first, so keep open brackets on a stack.",
+  format: "brackets only, e.g. ([]{}) or ([)]", example: "([]{})",
+  tests: [["([]{})", true], ["([)]", false], ["((", false], [")", false]],
+  code:
+`def is_valid(s):
+    pairs = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack`,
+  run(inp) {
+    const s = inp.trim();
+    if (!s) throw "Please type some brackets.";
+    if (!/^[()[\]{}]+$/.test(s)) throw "Use only the characters ( ) [ ] { }";
+    const chars = [...s], pairs = { ")": "(", "]": "[", "}": "{" }, stack = [], R = recorder();
+    let i, ch;
+    const S = (line, note, extra) => R.snap({ line, note, vars: { i, ch, stack: "[" + stack.join(", ") + "]" },
+      arrays: [{ label: "s", values: chars, cls: Object.assign(i === undefined ? {} : range(0, i - 1, "done"), extra || {}), ptr: { i } }],
+      stack: { label: "stack (top is on the right)", items: stack } });
+    S(1, "Read the string from left to right.");
+    S(2, "pairs tells us which opener each closer needs.");
+    S(3, "Start with an empty stack.");
+    for (i = 0; i < chars.length; i++) {
+      ch = chars[i];
+      const act = { [i]: "active" };
+      S(4, `ch = '${ch}'.`, act);
+      if (pairs[ch]) {
+        S(5, `'${ch}' is a closer.`, act);
+        if (!stack.length) {
+          S(6, `The stack is empty: nothing is open, so '${ch}' has no partner.`, { [i]: "bad" });
+          S(7, "Return False.", { [i]: "bad" });
+          return { frames: R.frames, result: false };
+        }
+        const top = stack.pop();
+        if (top !== pairs[ch]) {
+          S(6, `Pop '${top}', but '${ch}' needs '${pairs[ch]}'. They don't match!`, { [i]: "bad" });
+          S(7, "Return False.", { [i]: "bad" });
+          return { frames: R.frames, result: false };
+        }
+        S(6, `Pop '${top}': it matches '${ch}', so this pair is closed.`, { [i]: "found" });
+      } else {
+        S(5, `'${ch}' is not a closer (it is an opener).`, act);
+        stack.push(ch);
+        S(9, `Push '${ch}' onto the stack. It waits there for its closer.`, act);
+      }
+    }
+    i = undefined; ch = undefined;
+    const ok = stack.length === 0;
+    S(10, ok ? "The stack is empty: every opener was closed. Return True."
+             : `Openers are still waiting on the stack (${stack.join("")}). Return False.`);
+    return { frames: R.frames, result: ok };
+  },
+},
+// ------------------------------------------------------------ next greater
+{
+  id: "nextgreater", group: "Stacks", name: "Next greater (monotonic stack)",
+  lesson: "dsa/01_basic/05_stacks (monotonic stack)",
+  desc: "For each number, the first bigger number to its right. Waiting indexes sit on a stack; a big number answers all smaller ones at once.",
+  format: "numbers, e.g. 2 1 2 4 3", example: "2 1 2 4 3",
+  tests: [["2 1 2 4 3", [4, 2, 4, -1, -1]], ["5 4 3", [-1, -1, -1]]],
+  code:
+`def next_greater(nums):
+    result = [-1] * len(nums)
+    stack = []          # indexes still waiting for an answer
+    for i, x in enumerate(nums):
+        while stack and nums[stack[-1]] < x:
+            result[stack.pop()] = x
+        stack.append(i)
+    return result`,
+  run(inp) {
+    const nums = parseNums(inp), n = nums.length, R = recorder();
+    let result, i, x;
+    const stack = [];
+    const S = (line, note, numCls, resCls) => {
+      const c = {};
+      stack.forEach(j => { c[j] = "waiting"; });
+      if (i !== undefined) c[i] = "active";
+      const arrays = [{ label: "nums", values: nums, cls: Object.assign(c, numCls || {}), ptr: { i } }];
+      if (result) arrays.push({ label: "result", values: result, cls: resCls || {}, ptr: {} });
+      R.snap({ line, note, vars: { i, x }, arrays,
+               stack: { label: "stack: indexes waiting for an answer (top on the right)", items: stack.map(j => `${j} (${nums[j]})`) } });
+    };
+    S(1, "For each number we want the FIRST bigger number to its right.");
+    result = new Array(n).fill(-1);
+    S(2, 'Every answer starts as -1, which means "no bigger number".');
+    S(3, "The stack will hold indexes whose answer is not known yet.");
+    for (i = 0; i < n; i++) {
+      x = nums[i];
+      S(4, `i = ${i}, x = ${x}.`);
+      while (true) {
+        const top = stack[stack.length - 1];
+        const cond = stack.length > 0 && nums[top] < x;
+        S(5, !stack.length ? "The stack is empty: nobody is waiting."
+          : cond ? `The top index ${top} has value ${nums[top]} < ${x}, so ${x} is its answer!`
+                 : `The top index ${top} has value ${nums[top]} >= ${x}, so stop.`,
+          stack.length ? { [top]: cond ? "found" : "waiting" } : {});
+        if (!cond) break;
+        const j = stack.pop();
+        result[j] = x;
+        S(6, `result[${j}] = ${x}. Index ${j} is answered and leaves the stack.`, {}, { [j]: "found" });
+      }
+      stack.push(i);
+      S(7, `Push index ${i}: it now waits for something bigger than ${x}.`);
+    }
+    i = undefined; x = undefined;
+    S(8, `Indexes still on the stack never saw a bigger number, so they keep -1. Return [${result.join(", ")}]. Each index is pushed and popped at most once: O(n).`);
+    return { frames: R.frames, result: result.slice() };
+  },
+},
+// ------------------------------------------------------------ BFS grid
+{
+  id: "bfs", group: "Graphs / BFS", name: "BFS shortest path (grid)",
+  lesson: "dsa/01_basic/06_queues (BFS on a grid) and dsa/02_intermediate/04_graphs",
+  desc: "Fewest steps from S to E, moving up/down/left/right and avoiding walls (#). BFS explores in rings: all cells 1 step away, then 2, ...",
+  format: "rows separated by /, using S . # E, e.g. S.#./.##./...E", example: "S.#./.##./...E",
+  tests: [["S.#./.##./...E", 5], ["S#E", -1], ["SE", 1]],
+  code:
+`def shortest_steps(grid):
+    q = deque([(start, 0)]);  seen = {start}
+    while q:
+        (r, c), d = q.popleft()
+        if (r, c) == end:
+            return d
+        for nr, nc in neighbours(r, c):    # down, up, right, left
+            if is_open(nr, nc) and (nr, nc) not in seen:
+                seen.add((nr, nc))
+                q.append(((nr, nc), d + 1))
+    return -1`,
+  run(inp) {
+    const rows = inp.trim().split("/").map(r => r.trim());
+    if (!rows[0]) throw "Please enter a grid.";
+    const C = rows[0].length;
+    if (rows.some(r => r.length !== C)) throw "Every row must have the same length.";
+    if (rows.some(r => !/^[S.#E]+$/.test(r))) throw "Use only the characters S . # E";
+    const all = rows.join("");
+    if ((all.match(/S/g) || []).length !== 1 || (all.match(/E/g) || []).length !== 1) throw "Use exactly one S and one E.";
+    const Rn = rows.length, R = recorder();
+    let sr, sc, er, ec;
+    rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch === "S") { sr = r; sc = c; }
+      if (ch === "E") { er = r; ec = c; }
+    }));
+    const dist = rows.map(row => [...row].map(() => null));
+    const q = [], seen = new Set();
+    let cur = null, look = null, r, c, d, nr, nc;
+    const S = (line, note) => R.snap({ line, note, vars: { r, c, d, nr, nc },
+      grid: { rows, dist, seen: [...seen], queue: q.map(([a, b]) => a + "," + b), cur, look },
+      stack: { label: "queue (front on the left)", items: q.map(([a, b, dd]) => `(${a},${b}) d=${dd}`) } });
+    S(1, `Find the fewest steps from S (${sr}, ${sc}) to E (${er}, ${ec}). Numbers in cells will show distances.`);
+    q.push([sr, sc, 0]); seen.add(sr + "," + sc); dist[sr][sc] = 0;
+    S(2, "Put the start in the queue at distance 0 and mark it as seen.");
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (true) {
+      look = null;
+      S(3, q.length ? `The queue has ${q.length} cell(s) waiting. Take the one at the front.`
+                    : "The queue is empty: every reachable cell has been visited.");
+      if (!q.length) break;
+      [r, c, d] = q.shift();
+      cur = [r, c];
+      S(4, `Pop (${r}, ${c}) at distance ${d}. BFS always handles the closest cells first.`);
+      if (r === er && c === ec) {
+        S(5, "This cell is E!");
+        S(6, `Return ${d}: the shortest path takes ${d} steps.`);
+        return { frames: R.frames, result: d };
+      }
+      S(5, `(${r}, ${c}) is not E. Look at its neighbours.`);
+      for (const [dr, dc] of dirs) {
+        nr = r + dr; nc = c + dc;
+        const inside = nr >= 0 && nr < Rn && nc >= 0 && nc < C;
+        look = inside ? [nr, nc] : null;
+        S(7, `Neighbour (${nr}, ${nc}).`);
+        const open = inside && rows[nr][nc] !== "#";
+        const key = nr + "," + nc;
+        if (!open || seen.has(key)) {
+          S(8, !inside ? "It is outside the grid: skip." : !open ? "It is a wall: skip."
+                       : "Already seen: skip. It was found earlier by a path that is at least as short.");
+          continue;
+        }
+        S(8, "It is open and not seen yet.");
+        seen.add(key); dist[nr][nc] = d + 1;
+        S(9, `Mark (${nr}, ${nc}) as seen NOW (when adding it), so it can never be added twice.`);
+        q.push([nr, nc, d + 1]);
+        S(10, `Add it to the BACK of the queue with distance ${d + 1}.`);
+      }
+      nr = undefined; nc = undefined;
+    }
+    cur = null;
+    S(11, "E was never reached: walls block every path. Return -1.");
+    return { frames: R.frames, result: -1 };
+  },
+},
+];
+
+// ---------------------------------------------------------------- rendering
+let algo = null, frames = [], pos = 0, timer = null;
+
+function renderCode(line) {
+  const pre = $("code");
+  pre.innerHTML = "";
+  algo.code.split("\n").forEach((t, i) => {
+    const d = el("div", "cl" + (i + 1 === line ? " cur" : ""));
+    d.appendChild(el("span", "ln", String(i + 1)));
+    d.appendChild(document.createTextNode(t));
+    pre.appendChild(d);
+  });
+}
+
+function renderArray(a) {
+  const wrap = el("div");
+  wrap.appendChild(el("div", "arrlabel", a.label));
+  const row = el("div", "row");
+  a.values.forEach((v, i) => {
+    const col = el("div", "col");
+    const names = Object.keys(a.ptr || {}).filter(k => a.ptr[k] === i);
+    col.appendChild(el("div", "ptr", names.length ? names.join(",") + " \u2193" : "\u00a0"));
+    const cls = (a.cls && a.cls[i]) || "";
+    col.appendChild(el("div", "cell " + cls, String(v)));
+    col.appendChild(el("div", "idx", String(i)));
+    row.appendChild(col);
+  });
+  wrap.appendChild(row);
+  return wrap;
+}
+
+function renderStack(s) {
+  const wrap = el("div");
+  wrap.appendChild(el("div", "arrlabel", s.label));
+  const row = el("div", "stack");
+  if (!s.items.length) row.appendChild(el("span", "empty", "(empty)"));
+  s.items.forEach(it => row.appendChild(el("div", "cell", String(it))));
+  wrap.appendChild(row);
+  return wrap;
+}
+
+function renderGrid(g) {
+  const t = el("table", "grid");
+  g.rows.forEach((row, r) => {
+    const tr = el("tr");
+    [...row].forEach((ch, c) => {
+      const k = r + "," + c;
+      let cls = "";
+      if (ch === "#") cls = "wall";
+      else if (g.cur && g.cur[0] === r && g.cur[1] === c) cls = "active";
+      else if (g.queue.includes(k)) cls = "queued";
+      else if (g.seen.includes(k)) cls = "seen";
+      if (ch === "E") cls += " end";
+      if (g.look && g.look[0] === r && g.look[1] === c) cls += " look";
+      const dv = g.dist[r][c];
+      let label = ch === "#" ? "" : dv === null ? "" : String(dv);
+      if (ch === "S" || ch === "E") label = ch + (dv === null ? "" : " " + dv);
+      tr.appendChild(el("td", cls, label));
+    });
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+function renderVars(vars, prev) {
+  const t = $("vars");
+  t.innerHTML = "";
+  const head = el("tr");
+  head.appendChild(el("td", "", "variable"));
+  head.appendChild(el("td", "", "value"));
+  t.appendChild(head);
+  Object.keys(vars).forEach(k => {
+    const v = vars[k];
+    const same = prev && JSON.stringify(prev[k]) === JSON.stringify(v);
+    const tr = el("tr", prev && !same ? "changed" : "");
+    tr.appendChild(el("td", "", k));
+    tr.appendChild(el("td", "", typeof v === "string" ? v : JSON.stringify(v)));
+    t.appendChild(tr);
+  });
+}
+
+function show() {
+  const f = frames[pos];
+  renderCode(f.line);
+  $("note").textContent = f.note;
+  const viz = $("viz");
+  viz.innerHTML = "";
+  if (f.grid) viz.appendChild(renderGrid(f.grid));
+  (f.arrays || []).forEach(a => viz.appendChild(renderArray(a)));
+  if (f.stack) viz.appendChild(renderStack(f.stack));
+  renderVars(f.vars || {}, pos > 0 ? frames[pos - 1].vars : null);
+  $("stepinfo").textContent = `Step ${pos + 1} of ${frames.length}`;
+}
+
+function go(p) { pos = Math.max(0, Math.min(frames.length - 1, p)); show(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").innerHTML = "&#9654; Play"; }
+function play() {
+  if (timer) return stop();
+  if (pos === frames.length - 1) go(0);
+  $("play").textContent = "\u23f8 Pause";
+  timer = setInterval(() => { if (pos >= frames.length - 1) stop(); else go(pos + 1); }, Number($("speed").value));
+}
+
+function load(input) {
+  stop();
+  $("err").textContent = "";
+  try {
+    frames = algo.run(input).frames;
+    $("inp").value = input;
+    go(0);
+  } catch (e) {
+    $("err").textContent = String(e);
+  }
+}
+
+function select(a) {
+  algo = a;
+  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("sel", b.dataset.id === a.id));
+  $("title").textContent = a.name;
+  $("desc").textContent = a.desc;
+  $("lesson").textContent = "Course lesson: " + a.lesson;
+  $("fmt").textContent = "Format: " + a.format;
+  history.replaceState(null, "", "#" + a.id);
+  load(a.example);
+}
+
+function buildMenu() {
+  const menu = $("menu");
+  let group = null;
+  ALGOS.forEach(a => {
+    if (a.group !== group) { group = a.group; menu.appendChild(el("h3", "", group)); }
+    const b = el("button", "", a.name);
+    b.dataset.id = a.id;
+    b.onclick = () => select(a);
+    menu.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------- self test (#selftest)
+function selfTest() {
+  const lines = [];
+  let fails = 0;
+  ALGOS.forEach(a => {
+    a.tests.forEach(([input, expected]) => {
+      let got, nframes = 0, ok;
+      try {
+        const out = a.run(input);
+        got = out.result; nframes = out.frames.length;
+        ok = JSON.stringify(got) === JSON.stringify(expected) && nframes > 0 &&
+             out.frames.every(f => f.line >= 1 && f.line <= a.code.split("\n").length && f.note);
+      } catch (e) { got = "ERROR " + e; ok = false; }
+      if (!ok) fails++;
+      lines.push(`${ok ? "PASS" : "FAIL"} ${a.id.padEnd(12)} ${JSON.stringify(input).padEnd(26)} got ${JSON.stringify(got)} expected ${JSON.stringify(expected)} (${nframes} steps)`);
+    });
+  });
+  let badInputOk = 0;
+  [["reverse", ""], ["window", "1 2 | 5"], ["brackets", "(a)"], ["bfs", "S..#"]].forEach(([id, input]) => {
+    try { ALGOS.find(a => a.id === id).run(input); } catch (e) { badInputOk++; }
+  });
+  lines.push(`bad inputs rejected with a message: ${badInputOk}/4`);
+  if (badInputOk !== 4) fails++;
+  lines.push(`TOTAL FAILURES: ${fails}`);
+  if (location.protocol.startsWith("http")) {       // only used by the automated check
+    fetch("/selftest-result", { method: "POST", body: lines.join("\n") }).catch(() => {});
+  }
+  document.body.innerHTML = "";
+  document.body.appendChild(el("div", "", ""));
+  document.body.firstChild.id = "selftest";
+  document.body.firstChild.textContent = lines.join("\n");
+}
+
+// ---------------------------------------------------------------- start
+if (location.hash === "#selftest") {
+  selfTest();
+} else {
+  buildMenu();
+  $("next").onclick = () => { stop(); go(pos + 1); };
+  $("prev").onclick = () => { stop(); go(pos - 1); };
+  $("first").onclick = () => { stop(); go(0); };
+  $("last").onclick = () => { stop(); go(frames.length - 1); };
+  $("play").onclick = play;
+  $("load").onclick = () => load($("inp").value);
+  $("reset").onclick = () => load(algo.example);
+  $("inp").addEventListener("keydown", e => { if (e.key === "Enter") load($("inp").value); });
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight") { stop(); go(pos + 1); }
+    else if (e.key === "ArrowLeft") { stop(); go(pos - 1); }
+    else if (e.key === " ") { e.preventDefault(); play(); }
+    else if (e.key === "Home") { stop(); go(0); }
+    else if (e.key === "End") { stop(); go(frames.length - 1); }
+  });
+  const start = ALGOS.find(a => "#" + a.id === location.hash) || ALGOS[0];
+  select(start);
+}
+</script>
+</body>
+</html>
