@@ -10,6 +10,7 @@ with runnable lessons, 205 auto-graded exercises, and visual dry runs.
 | Folder | Contents |
 |---|---|
 | [`python_dsa_basics/`](python_dsa_basics/) | 9 Python lessons for DSA + 12 graded exercises |
+| [`python_notes/`](python_notes/index.html) | Python syntax notes for DSA (searchable web page, open `index.html` in a browser) |
 | [`dsa/`](dsa/) | 16 topics (Basic, Intermediate, Advanced): `lesson.py`, `exercises.py`, `solutions.py` |
 | [`dsa/00_problem_solving/`](dsa/00_problem_solving/lesson.md) | The 7-step problem-solving method |
 | [`dsa_visualizer/`](dsa_visualizer/) | Browser dry runs: `index.html` (8 animated classics), `dry_run.html` (every exercise) |

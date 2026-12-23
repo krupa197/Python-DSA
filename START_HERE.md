@@ -1,10 +1,11 @@
 # START HERE - Your Path from Python Beginner to DSA
 
-This repository contains two courses and two visual dry-run tools:
+This repository contains two courses, a syntax notes page, and two visual dry-run tools:
 
 | Folder | What it is |
 |---|---|
 | `python_dsa_basics/` | The Python you need for DSA. Do this first (about 1-2 weeks). |
+| `python_notes/index.html` | Searchable Python syntax notes for DSA (cheat sheet). Keep it open while you code. |
 | `dsa/` | 16 data-structure topics, Basic to Advanced: lessons, 205 graded exercises, solutions. |
 | `dsa_visualizer/index.html` | Animated dry runs of 8 classic algorithms, with plain-English explanations. |
 | `dsa_visualizer/dry_run.html` | Line-by-line dry run of EVERY exercise (official solutions or your own code). |
@@ -59,6 +60,8 @@ Then:
 2. **Change something and run again.** Predict the output *before* you run.
 3. Do the **TRY IT** tasks at the bottom of each file.
 4. Continue with `02_...` up to `09_...`, then solve `exercises.py`.
+5. Keep `python_notes/index.html` open in a browser as a quick reference
+   (search box at the top, copy button on every example).
 
 ### Suggested pace for the Python course
 | Day | Lesson |

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Syntax Notes for DSA</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; background: #f4f6fb; color: #1d2433; }
+  header { background: #2b3a67; color: #fff; padding: 14px 22px; position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0 0 6px; font-size: 21px; }
+  #search { width: 100%; max-width: 520px; padding: 7px 10px; border-radius: 6px; border: 0; font-size: 15px; }
+  #wrap { display: flex; }
+  nav { width: 230px; padding: 12px; position: sticky; top: 92px; height: calc(100vh - 92px); overflow-y: auto; }
+  nav a { display: block; padding: 4px 8px; color: #2b3a67; text-decoration: none; border-radius: 5px; font-size: 14px; }
+  nav a:hover { background: #e3e8f5; }
+  main { flex: 1; padding: 12px 22px 60px; max-width: 1000px; min-width: 0; }
+  section { background: #fff; border-radius: 10px; padding: 12px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px #0001; }
+  h2 { margin: 4px 0 8px; color: #2b3a67; }
+  h3 { margin: 14px 0 4px; font-size: 16px; }
+  p, li { line-height: 1.5; }
+  .card { margin: 10px 0; }
+  .card.hide, section.hide { display: none; }
+  pre { position: relative; background: #1e2233; color: #e2e6f3; padding: 10px 12px; border-radius: 8px;
+        overflow-x: auto; font-family: Consolas, monospace; font-size: 13.5px; margin: 6px 0; }
+  .copy { position: absolute; top: 6px; right: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer;
+          border: 1px solid #7d86a3; background: #2b3150; color: #d8dcea; border-radius: 4px; }
+  code.i { background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border: 1px solid #dde2ee; padding: 5px 8px; text-align: left; }
+  th { background: #eef1f8; }
+  .tip { background: #eef6ee; border-left: 4px solid #2e9e4f; padding: 6px 10px; border-radius: 4px; margin: 8px 0; }
+  .warn { background: #fff4e5; border-left: 4px solid #e08a00; padding: 6px 10px; border-radius: 4px; margin: 8px 0; }
+  @media (max-width: 800px) { nav { display: none; } }
+  @media print { header, nav, .copy { display: none; } section { box-shadow: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Python Syntax Notes for DSA</h1>
+  <input id="search" placeholder="Search notes, e.g. heapq, slicing, defaultdict, sort key ...">
+</header>
+<div id="wrap">
+<nav id="toc"></nav>
+<main>
+
+<section id="basics"><h2>1. Basics</h2>
+<div class="card"><h3>Variables, types, swap</h3>
+<pre><code>x = 10            # int (no overflow, any size)
+y = 3.5           # float
+s = "hello"       # str (immutable)
+ok = True         # bool
+nothing = None    # "no value"
+a, b = 1, 2
+a, b = b, a       # swap in one line
+print(type(x), a, b)</code></pre></div>
+<div class="card"><h3>Arithmetic you need</h3>
+<pre><code>print(7 / 2)      # 3.5   true division (always float)
+print(7 // 2)     # 3     floor division (use for indexes!)
+print(-7 // 2)    # -4    floors toward minus infinity
+print(7 % 3)      # 1     remainder
+print(2 ** 10)    # 1024  power
+print(pow(2, 10, 1000))   # 24  fast modular power
+q, r = divmod(17, 5)      # 3, 2
+MOD = 10**9 + 7
+INF = float("inf")        # use as a starting min / "unreachable"
+print(q, r, MOD, -INF &lt; 0 &lt; INF)</code></pre></div>
+<div class="card"><h3>Comparison and logic</h3>
+<pre><code>x = 5
+print(1 &lt; x &lt; 10)               # chained comparison
+print(x == 5 and x != 6, not False)
+arr = []
+print(len(arr) &gt; 0 and arr[0])  # short-circuit: arr[0] never runs
+# Falsy values: 0, 0.0, "", [], {}, set(), None
+if not arr:
+    print("empty")
+val = None
+print(val is None)               # use 'is' only for None</code></pre></div>
+</section>
+
+<section id="control"><h2>2. Control flow and loops</h2>
+<div class="card"><h3>if / elif / else, ternary</h3>
+<pre><code>n = 7
+if n &lt; 0:
+    kind = "neg"
+elif n == 0:
+    kind = "zero"
+else:
+    kind = "pos"
+parity = "even" if n % 2 == 0 else "odd"
+print(kind, parity)</code></pre></div>
+<div class="card"><h3>range, enumerate, zip, reversed</h3>
+<pre><code>print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 8, 2)))    # [2, 4, 6]
+print(list(range(4, -1, -1)))  # [4, 3, 2, 1, 0]  (count down)
+nums = [10, 20, 30]
+for i, x in enumerate(nums):   # index + value
+    print(i, x)
+for a, b in zip(nums, nums[1:]):   # neighbouring pairs
+    print(a, b)
+for x in reversed(nums):
+    print(x)</code></pre></div>
+<div class="card"><h3>while, break, continue, for-else</h3>
+<pre><code>lo, hi = 0, 10
+while lo &lt; hi:
+    lo += 3
+for x in [1, 3, 5]:
+    if x % 2 == 0:
+        break
+else:                    # runs only if the loop did NOT break
+    print("no even number")
+for x in range(5):
+    if x == 2:
+        continue         # skip this one
+    print(x, end=" ")
+print()</code></pre></div>
+</section>
+
+<section id="strings"><h2>3. Strings</h2>
+<div class="card"><h3>Common operations</h3>
+<pre><code>s = "Hello, World"
+print(s[0], s[-1], s[0:5], s[::-1])    # H d Hello dlroW ,olleH
+print(len(s), s.lower(), s.upper())
+print(s.split(", "), " a b ".split())  # split on spaces by default
+print("-".join(["a", "b", "c"]))       # a-b-c
+print(s.find("World"), s.find("xyz"))  # 7 -1
+print(s.startswith("He"), "lo" in s)
+print("  hi ".strip(), s.replace("World", "DSA"))
+print("a1".isalnum(), "12".isdigit(), "ab".isalpha())
+print(s.count("l"))</code></pre></div>
+<div class="card"><h3>Characters as numbers</h3>
+<pre><code>print(ord("a"), chr(98))        # 97 b
+idx = ord("d") - ord("a")       # 3: map 'a'..'z' to 0..25
+counts = [0] * 26
+for ch in "banana":
+    counts[ord(ch) - ord("a")] += 1
+print(idx, counts[0], counts[ord("n") - ord("a")])</code></pre></div>
+<div class="card"><h3>Building strings (immutable!)</h3>
+<pre><code>s = "abc"
+chars = list(s)        # strings can't be edited in place
+chars[0] = "X"
+print("".join(chars))
+parts = []
+for i in range(5):
+    parts.append(str(i))   # collect pieces ...
+print("".join(parts))      # ... join once: O(n) instead of O(n^2)
+name, score = "Ana", 92.456
+print(f"{name} scored {score:.2f}")   # f-string formatting</code></pre></div>
+</section>
+
+<section id="lists"><h2>4. Lists (dynamic arrays)</h2>
+<div class="card"><h3>Create, index, modify</h3>
+<pre><code>a = [3, 1, 4]
+a.append(1)         # O(1)  add to end
+a.extend([5, 9])    # add many
+last = a.pop()      # O(1)  remove from end
+first = a.pop(0)    # O(n)  remove from front (slow!)
+a.insert(0, 7)      # O(n)
+a.remove(4)         # O(n)  removes first 4
+print(a, last, first, a[-1], len(a))
+print(4 in a, a.index(1), a.count(1))   # O(n) searches
+print(min(a), max(a), sum(a))</code></pre></div>
+<div class="card"><h3>Slicing: a[start:stop:step] (stop excluded)</h3>
+<pre><code>a = [0, 1, 2, 3, 4, 5]
+print(a[1:4], a[:2], a[3:], a[-2:])   # [1,2,3] [0,1] [3,4,5] [4,5]
+print(a[::2], a[::-1])                # every 2nd, reversed copy
+b = a[:]                               # shallow copy
+print(a[100:])                         # [] (no error)</code></pre></div>
+<div class="card"><h3>Comprehensions</h3>
+<pre><code>squares = [x * x for x in range(5)]
+evens = [x for x in range(10) if x % 2 == 0]
+labels = ["E" if x % 2 == 0 else "O" for x in range(4)]
+flat = [y for row in [[1, 2], [3]] for y in row]
+print(squares, evens, labels, flat)</code></pre></div>
+<div class="card"><h3>2D grids (and the #1 bug)</h3>
+<pre><code>R, C = 3, 4
+grid = [[0] * C for _ in range(R)]   # CORRECT: separate rows
+bad = [[0] * C] * R                  # WRONG: same row 3 times
+bad[0][0] = 9
+print(bad[1][0])                     # 9  (surprise!)
+DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+r, c = 0, 0
+for dr, dc in DIRS:
+    nr, nc = r + dr, c + dc
+    if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C:    # bounds check
+        grid[nr][nc] = 1
+print(grid)
+print([list(col) for col in zip(*[[1, 2], [3, 4]])])   # transpose</code></pre></div>
+</section>
+
+<section id="dicts"><h2>5. Dictionaries, sets, tuples</h2>
+<div class="card"><h3>dict: key -&gt; value, O(1) average</h3>
+<pre><code>d = {"a": 1}
+d["b"] = 2                    # insert / update
+print(d.get("z", 0))          # default instead of KeyError
+print("a" in d)               # checks KEYS
+for k, v in d.items():
+    print(k, v)
+freq = {}
+for ch in "abca":
+    freq[ch] = freq.get(ch, 0) + 1
+print(freq, max(freq, key=freq.get))
+d.setdefault("lst", []).append(5)
+del d["a"]
+print(d, d.pop("b"), {x: x * x for x in range(3)})</code></pre></div>
+<div class="card"><h3>set: unique items, O(1) membership</h3>
+<pre><code>s = {3, 1, 3}             # {1, 3}
+s.add(5); s.discard(9)     # discard: no error if missing
+empty = set()              # NOTE: {} is an empty dict
+a, b = {1, 2, 3}, {2, 3, 4}
+print(a | b, a &amp; b, a - b, a ^ b)
+seen = set()
+for x in [4, 2, 4]:
+    if x in seen:
+        print("duplicate", x)
+    seen.add(x)</code></pre></div>
+<div class="card"><h3>tuple: immutable, hashable (usable as keys)</h3>
+<pre><code>p = (3, 4)
+x, y = p                       # unpacking
+single = (5,)                  # comma needed!
+visited = {(0, 0), (1, 2)}     # grid cells in a set
+cost = {("A", "B"): 5}
+first, *rest = [1, 2, 3]       # star unpacking
+print(x, y, (1, 2) in visited, cost[("A", "B")], rest)</code></pre></div>
+</section>
+
+<section id="collections"><h2>6. collections: deque, Counter, defaultdict</h2>
+<div class="card"><h3>deque: O(1) at both ends (queues, BFS)</h3>
+<pre><code>from collections import deque
+q = deque([1, 2])
+q.append(3)        # right
+q.appendleft(0)    # left
+print(q.popleft(), q.pop(), q[0], len(q))
+w = deque(maxlen=3)            # keeps only the last 3
+for x in range(5):
+    w.append(x)
+print(list(w))</code></pre></div>
+<div class="card"><h3>Counter: counting in one line</h3>
+<pre><code>from collections import Counter
+c = Counter("mississippi")
+print(c["s"], c["z"])            # missing -&gt; 0
+print(c.most_common(2))
+print(Counter("listen") == Counter("silent"))   # anagram check</code></pre></div>
+<div class="card"><h3>defaultdict: auto-create missing values</h3>
+<pre><code>from collections import defaultdict
+adj = defaultdict(list)          # graph adjacency list
+for u, v in [(1, 2), (1, 3), (2, 3)]:
+    adj[u].append(v)
+    adj[v].append(u)
+cnt = defaultdict(int)
+for ch in "aab":
+    cnt[ch] += 1
+print(dict(adj), dict(cnt))</code></pre></div>
+</section>
+
+<section id="heapq"><h2>7. heapq (priority queue) and bisect (binary search)</h2>
+<div class="card"><h3>heapq: always a MIN-heap</h3>
+<pre><code>import heapq
+h = []
+for x in [5, 1, 8]:
+    heapq.heappush(h, x)          # O(log n)
+print(h[0], heapq.heappop(h))     # peek O(1), pop O(log n)
+nums = [7, 2, 9]
+heapq.heapify(nums)               # O(n)
+mx = [-x for x in [5, 1, 8]]      # MAX-heap trick: negate
+heapq.heapify(mx)
+print(-heapq.heappop(mx))
+tasks = [(2, "b"), (1, "a")]      # tuples: compared by first item
+heapq.heapify(tasks)
+print(heapq.heappop(tasks))
+print(heapq.nlargest(2, [4, 9, 1]), heapq.nsmallest(2, [4, 9, 1]))</code></pre></div>
+<div class="card"><h3>bisect: search a SORTED list in O(log n)</h3>
+<pre><code>import bisect
+a = [1, 3, 3, 5]
+print(bisect.bisect_left(a, 3))    # 1: first index &gt;= 3
+print(bisect.bisect_right(a, 3))   # 3: first index &gt; 3
+bisect.insort(a, 4)                # insert keeping order
+print(a)</code></pre></div>
+<div class="card"><h3>Binary search by hand (memorize)</h3>
+<pre><code>def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        if arr[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+print(binary_search([1, 3, 5, 7], 5))</code></pre></div>
+</section>
+
+<section id="sorting"><h2>8. Sorting</h2>
+<pre><code>a = [5, 2, 8]
+a.sort()                             # in place, returns None!
+b = sorted([5, 2, 8], reverse=True)  # new list
+words = ["bb", "a", "ccc", "Ab"]
+print(sorted(words, key=len))
+print(sorted(words, key=str.lower))
+people = [("bob", 25), ("ann", 30), ("cy", 25)]
+print(sorted(people, key=lambda p: (p[1], p[0])))   # age, then name
+print(sorted(people, key=lambda p: (-p[1], p[0])))  # age DESC
+vals = [30, 10, 20]
+print(sorted(range(len(vals)), key=lambda i: vals[i]))  # indexes by value
+print(a, b)</code></pre>
+<div class="tip">Python's sort is O(n log n) and <b>stable</b>: equal keys keep their original order.</div>
+</section>
+
+<section id="functions"><h2>9. Functions, lambda, recursion</h2>
+<div class="card"><h3>Functions and default arguments</h3>
+<pre><code>def power(base, exp=2):
+    return base ** exp
+def min_max(nums):
+    return min(nums), max(nums)      # returns a tuple
+lo, hi = min_max([4, 1, 9])
+square = lambda x: x * x
+print(power(3), power(2, exp=5), lo, hi, square(4))
+def append_to(x, items=None):        # NEVER use items=[] as default
+    if items is None:
+        items = []
+    items.append(x)
+    return items
+print(append_to(1), append_to(2))</code></pre></div>
+<div class="card"><h3>Nested helper + nonlocal (DFS shape)</h3>
+<pre><code>def count_evens(nums):
+    count = 0
+    def visit(x):
+        nonlocal count               # needed to REASSIGN outer variable
+        if x % 2 == 0:
+            count += 1
+    for x in nums:
+        visit(x)
+    return count
+print(count_evens([1, 2, 4]))</code></pre></div>
+<div class="card"><h3>Recursion, memoization, recursion limit</h3>
+<pre><code>import sys
+from functools import lru_cache, cache
+def factorial(n):
+    if n &lt;= 1:                       # base case
+        return 1
+    return n * factorial(n - 1)      # smaller problem
+@lru_cache(maxsize=None)              # or @cache (Python 3.9+)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+print(factorial(5), fib(80))
+sys.setrecursionlimit(10**6)         # default is ~1000 levels</code></pre></div>
+<div class="card"><h3>Backtracking template</h3>
+<pre><code>def subsets(nums):
+    res, path = [], []
+    def backtrack(i):
+        if i == len(nums):
+            res.append(path[:])      # append a COPY
+            return
+        path.append(nums[i])         # choose
+        backtrack(i + 1)
+        path.pop()                   # undo
+        backtrack(i + 1)             # skip
+    backtrack(0)
+    return res
+print(subsets([1, 2]))</code></pre></div>
+</section>
+
+<section id="classes"><h2>10. Classes (nodes for linked lists, trees, graphs)</h2>
+<pre><code>class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+head = ListNode(1, ListNode(2, ListNode(3)))
+cur = head
+while cur:                            # walk a linked list
+    print(cur.val, end=" ")
+    cur = cur.next
+print()
+root = TreeNode(2, TreeNode(1), TreeNode(3))
+def inorder(node):
+    return inorder(node.left) + [node.val] + inorder(node.right) if node else []
+print(inorder(root))
+
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __repr__(self):               # how it prints
+        return f"Point({self.x}, {self.y})"
+    def __lt__(self, other):          # lets heapq / sorted compare objects
+        return self.x &lt; other.x
+print(sorted([Point(3, 0), Point(1, 0)]))</code></pre>
+</section>
+
+<section id="patterns"><h2>11. Common DSA code patterns</h2>
+<div class="card"><h3>Two pointers</h3>
+<pre><code>def is_palindrome(s):
+    l, r = 0, len(s) - 1
+    while l &lt; r:
+        if s[l] != s[r]:
+            return False
+        l, r = l + 1, r - 1
+    return True
+print(is_palindrome("racecar"))</code></pre></div>
+<div class="card"><h3>Sliding window</h3>
+<pre><code>def longest_unique(s):
+    seen, left, best = {}, 0, 0
+    for right, ch in enumerate(s):
+        if ch in seen and seen[ch] &gt;= left:
+            left = seen[ch] + 1          # shrink
+        seen[ch] = right
+        best = max(best, right - left + 1)
+    return best
+print(longest_unique("abcabcbb"))</code></pre></div>
+<div class="card"><h3>Prefix sums</h3>
+<pre><code>arr = [3, 1, 4, 1]
+prefix = [0]
+for x in arr:
+    prefix.append(prefix[-1] + x)
+l, r = 1, 3
+print(prefix[r + 1] - prefix[l])     # sum of arr[l..r] in O(1)
+from itertools import accumulate
+print(list(accumulate(arr)))</code></pre></div>
+<div class="card"><h3>Hash map lookup (two sum)</h3>
+<pre><code>def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+    return []
+print(two_sum([2, 7, 11, 15], 9))</code></pre></div>
+<div class="card"><h3>Stack (list) and BFS (deque)</h3>
+<pre><code>from collections import deque
+stack = []
+stack.append(1); stack.append(2)
+print(stack.pop(), stack[-1] if stack else None)   # pop / peek
+graph = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
+dist, q = {"A": 0}, deque(["A"])
+while q:
+    node = q.popleft()
+    for nb in graph[node]:
+        if nb not in dist:           # mark when adding
+            dist[nb] = dist[node] + 1
+            q.append(nb)
+print(dist)</code></pre></div>
+<div class="card"><h3>DFS (recursive and iterative)</h3>
+<pre><code>graph = {1: [2, 3], 2: [4], 3: [4], 4: []}
+seen = set()
+def dfs(u):
+    seen.add(u)
+    for v in graph[u]:
+        if v not in seen:
+            dfs(v)
+dfs(1)
+stack, seen2 = [1], set()
+while stack:
+    u = stack.pop()
+    if u in seen2:
+        continue
+    seen2.add(u)
+    stack.extend(graph[u])
+print(sorted(seen), sorted(seen2))</code></pre></div>
+</section>
+
+<section id="misc"><h2>12. Handy built-ins, math, bits, itertools</h2>
+<pre><code>import math
+from itertools import combinations, permutations, product
+print(abs(-3), round(2.567, 2), math.gcd(12, 18), math.isqrt(17))
+print(math.ceil(7 / 2), -(-7 // 2))             # two ways to ceil-divide
+print(any(x &gt; 2 for x in [1, 3]), all(x &gt; 0 for x in [1, 3]))
+print(max([], default=-1), min([3, 1], key=lambda x: -x))
+print(list(combinations("abc", 2)), len(list(permutations("abc"))))
+print(list(product([0, 1], repeat=2)))
+print(5 &amp; 3, 5 | 3, 5 ^ 3, 1 &lt;&lt; 3, 8 &gt;&gt; 1)       # and, or, xor, shifts
+print(bin(5), (5 &gt;&gt; 0) &amp; 1, bin(12).count("1"), 12 &amp; -12)   # bit tricks
+print(int("101", 2), sum(map(int, "123")))</code></pre>
+</section>
+
+<section id="io"><h2>13. Reading input (online judges)</h2>
+<pre class="norun"><code>import sys
+input = sys.stdin.readline               # much faster for big inputs
+n = int(input())                         # one integer
+nums = list(map(int, input().split()))   # "1 2 3" -&gt; [1, 2, 3]
+a, b = map(int, input().split())         # two integers on one line
+grid = [input().strip() for _ in range(n)]
+print(*nums)                             # print a list space-separated</code></pre>
+</section>
+
+<section id="pitfalls"><h2>14. Pitfalls that cause wrong answers</h2>
+<ul>
+  <li><code class="i">a.sort()</code> returns <code class="i">None</code>. Use <code class="i">sorted(a)</code> if you need the value.</li>
+  <li><code class="i">[[0]*n]*m</code> shares one row. Use <code class="i">[[0]*n for _ in range(m)]</code>.</li>
+  <li>Mutable default arguments (<code class="i">def f(x=[])</code>) are shared between calls.</li>
+  <li>Removing items from a list while looping over it skips elements. Build a new list.</li>
+  <li>In backtracking, append <code class="i">path[:]</code>, not <code class="i">path</code>.</li>
+  <li><code class="i">/</code> gives a float. Indexes need <code class="i">//</code>.</li>
+  <li><code class="i">-7 // 2 == -4</code>. For truncation toward zero use <code class="i">int(-7 / 2)</code>.</li>
+  <li><code class="i">list.pop(0)</code> and <code class="i">x in list</code> are O(n). Use deque / set.</li>
+  <li><code class="i">{}</code> is an empty dict. An empty set is <code class="i">set()</code>.</li>
+  <li>Don't name variables <code class="i">list</code>, <code class="i">sum</code>, <code class="i">max</code>, <code class="i">input</code>: you hide the built-ins.</li>
+  <li>Compare floats with a tolerance: <code class="i">abs(a - b) &lt; 1e-9</code>.</li>
+  <li>Deep recursion (more than ~1000 levels) needs <code class="i">sys.setrecursionlimit</code> or an explicit stack.</li>
+</ul>
+</section>
+
+<section id="complexity"><h2>15. Time complexity of Python operations</h2>
+<table>
+<tr><th>Structure</th><th>O(1)</th><th>O(log n)</th><th>O(n)</th></tr>
+<tr><td>list</td><td>a[i], a[i]=x, append, pop(), len</td><td>-</td><td>insert(0,x), pop(0), x in a, remove, index, slice copy, min/max/sum</td></tr>
+<tr><td>dict / set</td><td>get, set, del, in (average)</td><td>-</td><td>iterate</td></tr>
+<tr><td>deque</td><td>append, appendleft, pop, popleft</td><td>-</td><td>d[i] in the middle</td></tr>
+<tr><td>heapq</td><td>h[0] (peek)</td><td>heappush, heappop</td><td>heapify</td></tr>
+<tr><td>bisect</td><td>-</td><td>bisect_left / right</td><td>insort (shifting)</td></tr>
+<tr><td>str</td><td>s[i], len</td><td>-</td><td>s + t, slicing, in, find, join</td></tr>
+<tr><td>sort</td><td colspan="3">sorted() / list.sort(): O(n log n)</td></tr>
+</table>
+<div class="tip">Rule of thumb: Python does about 10<sup>7</sup> simple steps per second.
+n &le; 10<sup>5</sup> needs O(n log n) or better; n &le; 5000 allows O(n<sup>2</sup>).</div>
+</section>
+
+</main>
+</div>
+<script>
+"use strict";
+const toc = document.getElementById("toc");
+document.querySelectorAll("section").forEach(sec => {
+  const a = document.createElement("a");
+  a.href = "#" + sec.id;
+  a.textContent = sec.querySelector("h2").textContent;
+  toc.appendChild(a);
+});
+document.querySelectorAll("pre").forEach(pre => {
+  const b = document.createElement("button");
+  b.className = "copy";
+  b.textContent = "copy";
+  b.onclick = () => {
+    navigator.clipboard.writeText(pre.querySelector("code").innerText)
+      .then(() => { b.textContent = "copied"; setTimeout(() => (b.textContent = "copy"), 1200); });
+  };
+  pre.appendChild(b);
+});
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll("section").forEach(sec => {
+    const cards = sec.querySelectorAll(".card");
+    if (!cards.length) {
+      sec.classList.toggle("hide", !!q && !sec.textContent.toLowerCase().includes(q));
+      return;
+    }
+    let any = false;
+    cards.forEach(c => {
+      const hit = !q || c.textContent.toLowerCase().includes(q) ||
+                  sec.querySelector("h2").textContent.toLowerCase().includes(q);
+      c.classList.toggle("hide", !hit);
+      any = any || hit;
+    });
+    sec.classList.toggle("hide", !any);
+  });
+});
+</script>
+</body>
+</html>
